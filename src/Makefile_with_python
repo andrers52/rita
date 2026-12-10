@@ -1,5 +1,5 @@
 # do not forget to add this (below) to your .bashrc (change according to your system -> rita rita_lib and python rita_lib path...)
-# export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/rita_lib:/home/andre/transf/rita/code/rita_lib:.:/usr/rita_lib
+# export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/rita_lib:.:/usr/rita_lib
 
 LIB_STATIC		= ../rita_lib/librita.a
 PYTHON_MODULE = ../python_module/_rita.so
