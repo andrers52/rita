@@ -177,6 +177,8 @@ ritaEnvPtr env = ritaEnvStartWithConfig(
 
 ## Rita language quick reference
 
+The full description of the language is in the [language manual](docs/manual.md).
+
 A Rita program has three sections:
 
 ```text
