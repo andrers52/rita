@@ -1,0 +1,32 @@
+input
+  energy real            /* current agent energy level */
+  wall_right real       /* wall distance at +90deg: -1.0 means no wall in range, >=0.0 is distance */
+  wall_right_front real /* wall distance at +45deg: -1.0 means no wall in range, >=0.0 is distance */
+  wall_forward real     /* wall distance at 0deg: -1.0 means no wall in range, >=0.0 is distance */
+  wall_left_front real  /* wall distance at -45deg: -1.0 means no wall in range, >=0.0 is distance */
+  wall_left real        /* wall distance at -90deg: -1.0 means no wall in range, >=0.0 is distance */
+  agent_forward real    /* target forward distance: -1.0 means no target, >=0.0 means target ahead distance */
+  agent_lateral real    /* target lateral offset: <0.0 left, >0.0 right (only meaningful when target_type != -1.0) */
+  agent_target_type real /* target code: -1.0 none, 0.0 energy, 1.0 agent */
+  touch_sensor real     /* touch code: -1.0 nothing, 0.0 agent, 2.0 wall, 3.0 energy */
+output
+  forward bool /* action flag: true moves forward, false does not move forward */
+  left bool    /* action flag: true turns left */
+  right bool   /* action flag: true turns right (if left and right are both true, both are canceled by the host) */
+rules
+  /* if energy is sensed on the left, reward turning left */
+  agent_target_type == 0.0 && agent_lateral < 0.0 -> left : 1
+  /* if energy is sensed on the right, reward turning right */
+  agent_target_type == 0.0 && agent_lateral > 0.0 -> right : 1
+  /* if energy is ahead, reward moving forward */
+  agent_target_type == 0.0 && agent_forward >= 0.0 -> forward : 1
+  /* if a wall is ahead, penalize moving forward */
+  wall_forward >= 0.0 -> forward : -1
+  /* touching another agent is bad */
+  touch_sensor == 0.0 -> dontcare : -2
+  /* touching a wall is bad */
+  touch_sensor == 2.0 -> dontcare : -2
+  /* touching energy is good */
+  touch_sensor == 3.0 -> dontcare : 2
+  /* reward increases in energy level */
+  dontcare -> increase(energy) : 4

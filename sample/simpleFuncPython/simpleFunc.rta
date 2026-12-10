@@ -1,0 +1,11 @@
+input
+  result real
+output
+  x1 real   (-3.0,12.1)
+  x2 real   (4.1,5.8)
+rules
+  /* dontcare -> result > 39.0 : 1
+  dontcare -> x1 >= -3.0 && x1 <= 12.1 : 10
+  dontcare -> x2 >=  4.1 && x2 <=  5.8 : 10  */
+  dontcare -> increase(result) : 1
+  /*dontcare -> increase(x1) : 1*/

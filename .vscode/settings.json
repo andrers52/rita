@@ -1,0 +1,25 @@
+{
+  "files.associations": {
+    "*.hh": "cpp",
+    "*.cpp": "cpp"
+  },
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter",
+    "editor.formatOnSave": true
+  },
+  "black-formatter.args": [
+    "--line-length",
+    "79"
+  ],
+  "python.formatting.provider": "black",
+  "python.formatting.blackArgs": [
+    "--line-length",
+    "79"
+  ],
+  "flake8.args": [
+    "--max-line-length=79"
+  ],
+  "python.linting.flake8Args": [
+    "--max-line-length=79"
+  ]
+}

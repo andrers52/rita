@@ -1,0 +1,1 @@
+this is a dummy file to avoid cvs to skip this dir, creating a compilation error.

@@ -1,0 +1,36 @@
+/*
+# Copyright 2019,  Andre Rodrigues da Silva
+# This file is part of the Rita Language Interpreter. 
+*/
+
+/* *** SCHEDULER *** */
+
+input
+
+  /* context data X bytes */
+  anon_context char [35]
+
+  /* the proposed step would cause a deadlock: all parts have been removed! */
+  LOST_PARTS real
+  /* the proposed step is invalid and will not be executed */
+  INVALID_STEP real
+  /* total time -> sum of accumulated time of all parts under processing */
+  DELIVERED_PARTS real
+
+output
+  /* START_POSITION -> MACHINE_3  (5 -> NO_MOVE) */   
+  PART_TO_MOVE_MACHINE real (0,4) /* where the part to be moved next is*/
+
+rules
+
+  /* valid step is only rewarded if not at rest position (5) */
+  INVALID_STEP == 0 -> dontcare : 1 
+
+  /* avoid invalid step */
+  INVALID_STEP == 1 -> dontcare : -10
+
+  /* avoid making a step that will lead to a deadlock */
+  dontcare -> increase(LOST_PARTS) : -1000 
+
+  /* final objective: minimize delivered parts */
+  dontcare -> increase(DELIVERED_PARTS) : 100

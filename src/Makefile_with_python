@@ -1,0 +1,68 @@
+# do not forget to add this (below) to your .bashrc (change according to your system -> rita rita_lib and python rita_lib path...)
+# export LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/usr/local/rita_lib:/home/andre/transf/rita/code/rita_lib:.:/usr/rita_lib
+
+LIB_STATIC		= ../rita_lib/librita.a
+PYTHON_MODULE = ../python_module/_rita.so
+
+CXX		= gcc
+LOCAL_INCLUDE_DIR = ../include
+#change this according to your environment...
+PYTHON_INCLUDE_DIR = /usr/include/python3.7
+CXXINCLUDE	= -I$(LOCAL_INCLUDE_DIR) -I$(PYTHON_INCLUDE_DIR)
+
+CXXLIBS_Linux	= -lm
+CXXLIBS	= $(LINK____LINK_STYLE___) $(CXXLIBS_Linux)
+
+
+NO_OPTIMIZATION = -O0
+HI_OPTIMIZATION = -O4
+DEBUG           = -g
+DYNAMIC_SYMBOLS = -fpic
+GCC_NO_BUG_FLAGS  = -fno-stack-protector
+
+CXXFLAGS	= $(DEBUG) $(NO_OPTIMIZATION) $(DYNAMIC_SYMBOLS) $(GCC_NO_BUG_FLAGS)
+
+
+SRCS_STATIC	= clauseNode.c evaluator.c evolver.c \
+		  ffNet.c expressionNode.c interfaceVariable.c \
+		  interfaceManager.c lex.yy.c rita.tab.c \
+		  ruleNode.c range.c
+SRCS_PYTHON_MODULE = $(SRCS_STATIC) rita_wrap.c
+
+OBJS_STATIC	= $(SRCS_STATIC:.c=.o)
+OBJS_PYTHON_MODULE	= $(SRCS_PYTHON_MODULE:.c=.o)
+
+.SUFFIXES: .C $(SUFFIXES)
+
+.c.o:
+	$(CXX) -c $(CXXFLAGS) $(CXXINCLUDE) $<
+
+all: $(LIB_STATIC) $(PYTHON_MODULE)
+
+$(PYTHON_MODULE):	$(OBJS_PYTHON_MODULE)
+	ld -shared $(OBJS_PYTHON_MODULE) -o $(PYTHON_MODULE)
+
+$(LIB_STATIC):	$(OBJS_STATIC)
+	ar ruv $(LIB_STATIC) $(OBJS_STATIC)
+	ranlib $(LIB_STATIC)
+
+#generate syntatic analyzer using bison
+rita.tab.c: rita.y
+	bison -d --debug rita.y
+	mv rita.tab.h ../include
+
+#generate token reading support using flex
+lex.yy.c: rita.l rita.tab.c
+	flex  rita.l
+
+#generate python interface using swig
+rita_wrap.c: ../include/ritaEnv.h
+	swig $(CXXINCLUDE) -python rita.i
+	mv rita.py ../python_module/
+
+clean:
+	rm -f rita_wrap.c ../python_module/rita.py lex.yy.c rita.tab.c rita.c ../include/rita.tab.h $(LIB_STATIC) $(PYTHON_MODULE) $(OBJS_PYTHON_MODULE) *core *bak *~
+
+depend:
+	makedepend $(CXXINCLUDE) #$(SRCS_PYTHON_MODULE)
+

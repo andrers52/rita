@@ -1,0 +1,8 @@
+input
+  result real
+output
+  x1 real   (-3.0,12.1)
+  x2 real   (4.1,5.8)
+rules
+  dontcare -> increase(result) : 1
+

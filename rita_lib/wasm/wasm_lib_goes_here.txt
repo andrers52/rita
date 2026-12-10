@@ -1,0 +1,1 @@
+This folder is for WebAssembly builds (librita.js + librita.wasm).
