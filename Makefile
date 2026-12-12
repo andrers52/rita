@@ -6,6 +6,18 @@ TARGETS 	= librita simpleFunc simpleFuncTiming simpleFuncDelayedCredit simpleFun
 
 TARGET : $(TARGETS)
 
+# The Python packages the samples use go in a virtual environment inside the repository: no sudo, nothing outside it.
+VENV ?= $(CURDIR)/.venv
+
+.PHONY: setup
+setup:
+	@command -v g++ >/dev/null 2>&1 || { echo "setup: g++ is missing; install a C++ compiler with your system's package manager."; exit 1; }
+	@command -v python3 >/dev/null 2>&1 || { echo "setup: python3 is missing; install it with your system's package manager."; exit 1; }
+	@test -x $(VENV)/bin/python || python3 -m venv $(VENV) || { echo "setup: python3 cannot make a virtual environment; install its venv module (on Debian and Ubuntu, the python3-venv package)."; exit 1; }
+	$(VENV)/bin/python -m pip install -r sample/agentArenaPython/requirements.txt
+	@command -v emcc >/dev/null 2>&1 || echo "setup: emcc not found; the wasm targets will be skipped (install Emscripten to build them)."
+	@echo "setup: done."
+
 all: $(TARGETS)
 
 librita:
@@ -88,6 +100,7 @@ clean :
 .PHONY: help
 help:
 	@echo "Targets:"
+	@echo "  setup      - check the compilers and install the samples' Python packages in .venv (run once, first)"
 	@echo "  all        - build all targets"
 	@echo "  librita    - build the core library"
 	@echo "  wasm       - build wasm artifacts"

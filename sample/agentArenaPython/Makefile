@@ -1,4 +1,5 @@
-PYTHON ?= $(shell if command -v python >/dev/null 2>&1; then python -c "import sys; print(sys.executable)"; elif command -v python3 >/dev/null 2>&1; then python3 -c "import sys; print(sys.executable)"; elif command -v pyenv >/dev/null 2>&1; then pyenv which python; else echo python3; fi)
+VENV_PYTHON = $(abspath ../../.venv/bin/python)
+PYTHON ?= $(VENV_PYTHON)
 PYTHON_LIB	= librita.so
 PYTHON_MODULE = rita.py
 PYTHON_PROTOCOL = rita_protocol.py
@@ -10,9 +11,9 @@ all: deps
 	cp ../../rita_lib/python/$(PYTHON_MODULE) .
 	cp ../../rita_lib/python/$(PYTHON_PROTOCOL) .
 
+# The packages come from `make setup` at the top of the repository; this only checks they are there.
 deps:
-	@echo "Using PYTHON=$(PYTHON)"
-	$(PYTHON) -m pip install -r requirements.txt
+	@$(PYTHON) -c "import pygame" >/dev/null 2>&1 || { echo "agentArenaPython: pygame is not installed for $(PYTHON); run 'make setup' at the top of the repository first."; exit 1; }
 
 run: all
 	$(PYTHON) agentArena.py

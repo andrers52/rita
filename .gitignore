@@ -35,3 +35,4 @@ __pycache__/
 coverage.info
 tests/src/coverage_report
 
+.venv/
